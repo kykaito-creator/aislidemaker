@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>爆速スライドメーカー</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body data-theme="dark" data-layout="center" data-panels="swapped">
+  <header id="app-header">
+    <div class="brand">
+      <span class="brand-main">爆速スライドメーカー</span>
+      <span class="brand-sub">Slide Studio</span>
+    </div>
+    <div class="header-actions">
+      <div class="brand-tag">AI-powered high-speed</div>
+      <button id="swap-panels" class="header-btn" type="button">左右入替</button>
+    </div>
+  </header>
+
+  <div id="app">
+    <aside id="left-panel">
+      <div class="panel-header">
+        <span class="title">スライド作成</span>
+        <div class="panel-header-actions">
+          <span class="badge">スライド編集</span>
+          <button id="toggle-left-panel" class="panel-toggle" type="button" aria-pressed="false">最小化</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <section class="panel-section">
+          <h3>スライド一覧</h3>
+          <div class="inline-row">
+            <button id="slide-add" class="primary" type="button">追加</button>
+            <button id="slide-duplicate" type="button">複製</button>
+            <button id="slide-delete" class="danger" type="button">削除</button>
+          </div>
+          <div id="slide-list" class="list"></div>
+        </section>
+
+        <section class="panel-section">
+          <h3>内容</h3>
+          <label for="input-section">セクション</label>
+          <input id="input-section" type="text" placeholder="例: イントロダクション" />
+          <label for="input-title">タイトル</label>
+          <input id="input-title" type="text" placeholder="例: AI環境構築の全体像" />
+          <label for="input-headline">ヘッドライン</label>
+          <input id="input-headline" type="text" placeholder="例: まずは舞台作りから" />
+          <label for="input-body">本文</label>
+          <textarea id="input-body" placeholder="本文を入力"></textarea>
+          <label for="input-notes">補足メモ</label>
+          <textarea id="input-notes" placeholder="話す内容・注釈"></textarea>
+        </section>
+        <section class="panel-section">
+          <h3>文字スタイル</h3>
+          <label for="style-title-size">タイトルサイズ</label>
+          <input id="style-title-size" type="number" min="16" max="72" step="1" />
+          <label for="style-headline-size">ヘッドラインサイズ</label>
+          <input id="style-headline-size" type="number" min="14" max="56" step="1" />
+          <label for="style-body-size">本文サイズ</label>
+          <input id="style-body-size" type="number" min="12" max="40" step="1" />
+          <label for="style-title-color">タイトル色</label>
+          <input id="style-title-color" type="color" />
+          <label for="style-headline-color">ヘッドライン色</label>
+          <input id="style-headline-color" type="color" />
+          <label for="style-body-color">本文色</label>
+          <input id="style-body-color" type="color" />
+          <label for="style-accent-color">下線/アクセント色</label>
+          <input id="style-accent-color" type="color" />
+          <div class="inline-row">
+            <button id="style-reset" type="button">文字スタイルをリセット</button>
+          </div>
+        </section>
+        <section class="panel-section">
+          <h3>スライド個別エフェクト</h3>
+          <label for="slide-effect-select">ページ送り</label>
+          <select id="slide-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="slide">ページ送り（スライド）</option>
+            <option value="magic">変形（マジックムーブ風）</option>
+            <option value="fade">フェード</option>
+            <option value="push-up">プッシュ（上）</option>
+            <option value="push-left">プッシュ（左）</option>
+            <option value="wipe">ワイプ</option>
+            <option value="zoom">ズーム</option>
+            <option value="cube">キューブ</option>
+            <option value="door">ドア</option>
+            <option value="gallery">ギャラリー</option>
+            <option value="flash">フラッシュ</option>
+            <option value="pageflip">ページめくり</option>
+            <option value="sweep">スウィープ</option>
+          </select>
+          <label for="slide-text-effect-select">文字アニメ</label>
+          <select id="slide-text-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="appeal">アピール（出現）</option>
+            <option value="fade">フェードイン</option>
+            <option value="swipe">スワイプ（左から）</option>
+            <option value="bounce">バウンド</option>
+            <option value="spin">スピン</option>
+            <option value="typing">タイピング</option>
+            <option value="zoom">ズームイン</option>
+            <option value="lift">浮き上がり</option>
+            <option value="color">色の変化</option>
+            <option value="underline">アンダーライン</option>
+          </select>
+          <label for="title-text-effect-select">タイトル文字アニメ</label>
+          <select id="title-text-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="appeal">アピール（出現）</option>
+            <option value="fade">フェードイン</option>
+            <option value="swipe">スワイプ（左から）</option>
+            <option value="bounce">バウンド</option>
+            <option value="spin">スピン</option>
+            <option value="typing">タイピング</option>
+            <option value="zoom">ズームイン</option>
+            <option value="lift">浮き上がり</option>
+            <option value="color">色の変化</option>
+            <option value="underline">アンダーライン</option>
+            <option value="tts">読み上げ連動</option>
+          </select>
+          <label for="headline-text-effect-select">ヘッドライン文字アニメ</label>
+          <select id="headline-text-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="appeal">アピール（出現）</option>
+            <option value="fade">フェードイン</option>
+            <option value="swipe">スワイプ（左から）</option>
+            <option value="bounce">バウンド</option>
+            <option value="spin">スピン</option>
+            <option value="typing">タイピング</option>
+            <option value="zoom">ズームイン</option>
+            <option value="lift">浮き上がり</option>
+            <option value="color">色の変化</option>
+            <option value="underline">アンダーライン</option>
+            <option value="tts">読み上げ連動</option>
+          </select>
+          <label for="body-text-effect-select">本文文字アニメ</label>
+          <select id="body-text-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="appeal">アピール（出現）</option>
+            <option value="fade">フェードイン</option>
+            <option value="swipe">スワイプ（左から）</option>
+            <option value="bounce">バウンド</option>
+            <option value="spin">スピン</option>
+            <option value="typing">タイピング</option>
+            <option value="zoom">ズームイン</option>
+            <option value="lift">浮き上がり</option>
+            <option value="color">色の変化</option>
+            <option value="underline">アンダーライン</option>
+            <option value="tts">読み上げ連動</option>
+          </select>
+          <label for="slide-bg-effect-select">背景演出</label>
+          <select id="slide-bg-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="parallax">パララックス</option>
+            <option value="particles">パーティクル</option>
+            <option value="gradient">グラデーション・アニメ</option>
+            <option value="kenburns">スロー・パン</option>
+            <option value="noise">オーバーレイ・ノイズ</option>
+            <option value="blur">ぼかしの変化</option>
+            <option value="scanline">スキャンライン</option>
+            <option value="wave">水紋（ウェーブ）</option>
+            <option value="geometry">幾何学ループ</option>
+            <option value="vignette">ビネット</option>
+          </select>
+          <label for="slide-mood-effect-select">全体雰囲気</label>
+          <select id="slide-mood-effect-select">
+            <option value="inherit">（全体設定）</option>
+            <option value="none">なし</option>
+            <option value="shake">シェイク</option>
+            <option value="glitch">グリッチ</option>
+            <option value="sepia">セピア</option>
+            <option value="mono-invert">モノクロ反転</option>
+            <option value="spotlight">スポットライト</option>
+            <option value="cinema">シネマスコープ</option>
+            <option value="slow">スローモーション</option>
+            <option value="neon">ネオン発光</option>
+            <option value="confetti">紙吹雪</option>
+            <option value="lensflare">レンズフレア</option>
+            <option value="pixel">ピクセル化</option>
+          </select>
+          <div class="inline-row">
+            <button id="effect-reset" type="button">エフェクトをリセット</button>
+          </div>
+        </section>
+        <section class="panel-section">
+          <h3>資料</h3>
+          <label class="file-button attachment-button">資料を追加
+            <input id="attachment-input" type="file" multiple accept="image/*,video/*,.xls,.xlsx,.xlsm,.csv,.tsv,.ods" />
+          </label>
+          <div id="attachment-list" class="attachment-list"></div>
+          <div class="hint">※添付はこのページ内のみ保持されます。</div>
+        </section>
+      </div>
+    </aside>
+
+    <main id="center-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="undo-btn" type="button" disabled>もどる</button>
+          <button id="redo-btn" type="button" disabled>すすむ</button>
+          <button id="nav-prev" type="button">前</button>
+          <button id="nav-next" type="button">次</button>
+          <button id="start-present" class="primary" type="button">プレゼン</button>
+          <label class="pill">スライド
+            <select id="slide-select"></select>
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button id="autoplay-toggle" type="button" aria-pressed="false">自動再生</button>
+          <label class="pill">間隔
+            <input id="autoplay-interval" type="number" min="2" max="60" value="6" />
+            <span class="pill-unit">秒</span>
+          </label>
+          <button id="tts-toggle" type="button" aria-pressed="true">読み上げON</button>
+          <label class="pill">音声
+            <select id="tts-voice"></select>
+          </label>
+          <label class="pill">速度
+            <input id="tts-rate" type="number" min="0.5" max="2" step="0.1" value="1" />
+          </label>
+          <label class="pill">同期演出
+            <select id="tts-sync-mode">
+              <option value="none">なし</option>
+              <option value="highlight">語ハイライト</option>
+              <option value="sentence">文ごと表示</option>
+              <option value="both" selected>両方</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <label class="pill">ズーム
+            <input id="zoom-range" type="range" min="0.6" max="1.4" step="0.1" value="1" />
+          </label>
+          <button id="export-json" class="primary" type="button">JSON書き出し</button>
+          <button id="export-pptx" type="button">PPTX書き出し</button>
+          <button id="export-google" type="button">Googleスライド</button>
+          <label class="file-button pill">読み込み
+            <input id="import-json" type="file" accept="application/json" />
+          </label>
+        </div>
+      </div>
+
+      <div class="preview">
+        <div id="page-container" class="page-container">
+          <div class="page">
+            <div class="page-bg"></div>
+            <div class="page-fx"></div>
+            <div class="page-mood"></div>
+            <div class="page-flash"></div>
+            <div class="slide-card" id="slide-card">
+              <div class="slide-kicker" id="preview-section">セクション</div>
+              <h1 class="slide-title" id="preview-title">タイトルを入力</h1>
+              <h2 class="slide-headline" id="preview-headline">ヘッドラインを入力</h2>
+              <div class="slide-body" id="preview-body"></div>
+              <div class="slide-notes" id="preview-notes"></div>
+              <div class="slide-assets" id="preview-assets"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="script-panel">
+        <div class="script-header">
+          <h3>読み上げ台本</h3>
+          <span class="hint">本文と同じ文言が自動で入ります。例: *強調* / [pause:0.8]</span>
+        </div>
+        <div class="script-layer">
+          <textarea id="script-display" placeholder="読み上げ台本を入力"></textarea>
+          <div id="script-highlight" class="script-highlight" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="presentation" class="presentation" aria-hidden="true">
+      <div class="presentation-toolbar">
+        <div class="presentation-meta">
+          <span id="present-count">01 / 01</span>
+        </div>
+        <div class="presentation-actions">
+          <button id="present-prev" type="button">前</button>
+          <button id="present-next" type="button">次</button>
+          <button id="present-exit" class="danger" type="button">終了</button>
+        </div>
+      </div>
+      <div class="presentation-stage" id="present-stage">
+        <div class="page presentation-page">
+          <div class="page-bg"></div>
+          <div class="page-fx"></div>
+          <div class="page-mood"></div>
+          <div class="page-flash"></div>
+          <div class="slide-card presentation-card" id="present-card">
+            <div class="slide-kicker" id="present-section">セクション</div>
+            <h1 class="slide-title" id="present-title">タイトル</h1>
+            <h2 class="slide-headline" id="present-headline"></h2>
+            <div class="slide-body" id="present-body"></div>
+            <div class="slide-notes" id="present-notes"></div>
+            <div class="slide-assets" id="present-assets"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside id="right-panel">
+      <div class="panel-header">
+        <span class="title">設定</span>
+        <div class="panel-header-actions">
+          <span class="badge">AI/設定</span>
+          <button id="toggle-right-panel" class="panel-toggle" type="button" aria-pressed="false">最小化</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <section class="panel-section flow-section">
+          <h3>AI生成フロー</h3>
+          <ol class="flow-steps">
+            <li>スライドメーカーでテーマと目的を整理</li>
+            <li>AI生成用プロンプトをコピー</li>
+            <li>生成AIに貼り付けて実行</li>
+            <li>出力(JSON)をここに貼り付け</li>
+            <li>スライド生成</li>
+          </ol>
+          <label for="ai-request">AIに渡す指示</label>
+          <textarea id="ai-request" placeholder="例: 新人向けに『AI環境構築の全体像』を8枚で解説。"></textarea>
+          <div class="inline-row">
+            <label class="pill">枚数
+              <input id="ai-count" type="number" min="3" max="30" value="8" />
+            </label>
+            <button id="copy-prompt" class="primary" type="button">プロンプトをコピー</button>
+            <button id="open-ai" type="button" data-url="https://chat.openai.com/">生成AIを開く</button>
+          </div>
+          <label for="ai-prompt">生成用プロンプト</label>
+          <textarea id="ai-prompt" readonly></textarea>
+          <label for="ai-result">AI出力(JSON)貼り付け</label>
+          <textarea id="ai-result" placeholder="コードブロックは不要です。そのまま貼り付けてOK。"></textarea>
+          <div class="inline-row">
+            <button id="apply-ai" class="primary" type="button">スライド生成</button>
+            <span id="ai-status" class="hint" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+        <section class="panel-section">
+          <h3>見た目</h3>
+          <label>スライドサイズ</label>
+          <div class="size-picker" role="group" aria-label="スライドサイズ">
+            <button class="size-option" data-size="wide" type="button">16:9</button>
+            <button class="size-option" data-size="standard" type="button">4:3</button>
+            <button class="size-option is-active" data-size="a4" type="button">A4</button>
+            <button class="size-option" data-size="web" type="button">Webに合わせる</button>
+          </div>
+          <div class="hint">プレビューの枠サイズが変わります。</div>
+          <label for="slide-theme-select">スライド配色</label>
+          <select id="slide-theme-select">
+            <option value="light" selected>ライト</option>
+            <option value="dark">ダーク</option>
+          </select>
+          <label for="effect-select">ページ送り</label>
+          <select id="effect-select">
+            <option value="none">なし</option>
+            <option value="slide">ページ送り（スライド）</option>
+            <option value="magic">変形（マジックムーブ風）</option>
+            <option value="fade" selected>フェード</option>
+            <option value="push-up">プッシュ（上）</option>
+            <option value="push-left">プッシュ（左）</option>
+            <option value="wipe">ワイプ</option>
+            <option value="zoom">ズーム</option>
+            <option value="cube">キューブ</option>
+            <option value="door">ドア</option>
+            <option value="gallery">ギャラリー</option>
+            <option value="flash">フラッシュ</option>
+            <option value="pageflip">ページめくり</option>
+            <option value="sweep">スウィープ</option>
+          </select>
+          <label for="text-effect-select">文字アニメ</label>
+          <select id="text-effect-select">
+            <option value="none">なし</option>
+            <option value="appeal">アピール（出現）</option>
+            <option value="fade" selected>フェードイン</option>
+            <option value="swipe">スワイプ（左から）</option>
+            <option value="bounce">バウンド</option>
+            <option value="spin">スピン</option>
+            <option value="typing">タイピング</option>
+            <option value="zoom">ズームイン</option>
+            <option value="lift">浮き上がり</option>
+            <option value="color">色の変化</option>
+            <option value="underline">アンダーライン</option>
+          </select>
+          <label for="bg-effect-select">背景演出</label>
+          <select id="bg-effect-select">
+            <option value="none" selected>なし</option>
+            <option value="parallax">パララックス</option>
+            <option value="particles">パーティクル</option>
+            <option value="gradient">グラデーション・アニメ</option>
+            <option value="kenburns">スロー・パン</option>
+            <option value="noise">オーバーレイ・ノイズ</option>
+            <option value="blur">ぼかしの変化</option>
+            <option value="scanline">スキャンライン</option>
+            <option value="wave">水紋（ウェーブ）</option>
+            <option value="geometry">幾何学ループ</option>
+            <option value="vignette">ビネット</option>
+          </select>
+          <label for="mood-effect-select">全体雰囲気</label>
+          <select id="mood-effect-select">
+            <option value="none" selected>なし</option>
+            <option value="shake">シェイク</option>
+            <option value="glitch">グリッチ</option>
+            <option value="sepia">セピア</option>
+            <option value="mono-invert">モノクロ反転</option>
+            <option value="spotlight">スポットライト</option>
+            <option value="cinema">シネマスコープ</option>
+            <option value="slow">スローモーション</option>
+            <option value="neon">ネオン発光</option>
+            <option value="confetti">紙吹雪</option>
+            <option value="lensflare">レンズフレア</option>
+            <option value="pixel">ピクセル化</option>
+          </select>
+          <label for="theme-select">テーマ</label>
+          <select id="theme-select">
+            <option value="dark">ダーク</option>
+            <option value="light">ライト</option>
+          </select>
+          <label for="layout-select">レイアウト</label>
+          <select id="layout-select">
+            <option value="center">中央寄せ</option>
+            <option value="left">左寄せ</option>
+          </select>
+        </section>
+        <section class="panel-section">
+          <h3>プロジェクト</h3>
+          <div class="hint">自動保存されます（このブラウザ内のみ）。</div>
+          <div id="save-status" class="hint" role="status" aria-live="polite"></div>
+          <button id="clear-local" type="button" class="danger">ローカル保存をクリア</button>
+        </section>
+        <section class="panel-section">
+          <h3>ヒント</h3>
+          <div class="hint">
+            左パネルで内容を入力 → 中央のプレビューに反映されます。<br />
+            JSON書き出しでスライドデータを保存できます。
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
