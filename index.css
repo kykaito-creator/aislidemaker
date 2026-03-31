@@ -633,6 +633,8 @@ body[data-theme="light"] .script-panel {
   background: rgba(0, 0, 0, 0.4);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   gap: 12px;
+  position: relative;
+  z-index: 2;
 }
 
 .presentation-meta {
@@ -659,6 +661,8 @@ body[data-theme="light"] .script-panel {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
+  z-index: 1;
 }
 
 .presentation .page {

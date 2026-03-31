@@ -1455,6 +1455,8 @@ const openPresentation = () => {
   presentationEl.classList.add("is-active");
   presentationEl.setAttribute("aria-hidden", "false");
   renderPresentation();
+  updateAutoPlayUi();
+  updateTtsUi();
   triggerSlideAnimation();
   if (presentationEl.requestFullscreen) {
     presentationEl.requestFullscreen().catch(() => {});
@@ -2723,7 +2725,8 @@ if (autoplayToggle) {
   });
 }
 if (presentAutoplayToggle) {
-  presentAutoplayToggle.addEventListener("click", () => {
+  presentAutoplayToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
     if (isAutoPlaying) {
       stopAutoPlay();
     } else {
@@ -2759,7 +2762,8 @@ if (ttsToggle) {
   });
 }
 if (presentTtsToggle) {
-  presentTtsToggle.addEventListener("click", () => {
+  presentTtsToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
     if (!speechSupported) {
       return;
     }
