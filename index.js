@@ -47,6 +47,14 @@ let bodySyncState = null;
 let ttsQueueTimer = null;
 let activeSpeechPlan = null;
 let speechSessionId = 0;
+const isPointInside = (element, event) => {
+  if (!element || !event) {
+    return false;
+  }
+  const rect = element.getBoundingClientRect();
+  return event.clientX >= rect.left && event.clientX <= rect.right
+    && event.clientY >= rect.top && event.clientY <= rect.bottom;
+};
 
 const slideList = document.getElementById("slide-list");
 const slideSelect = document.getElementById("slide-select");
@@ -2298,6 +2306,26 @@ const stopAutoPlay = () => {
   updateAutoPlayUi();
 };
 
+const toggleAutoPlay = () => {
+  if (isAutoPlaying) {
+    stopAutoPlay();
+  } else {
+    startAutoPlay();
+  }
+};
+
+const toggleTts = () => {
+  if (!speechSupported) {
+    return;
+  }
+  ttsEnabled = !ttsEnabled;
+  updateTtsUi();
+  if (isAutoPlaying) {
+    scheduleAutoPlay();
+  }
+  saveState();
+};
+
 const renderAttachments = () => {
   if (!attachmentList) {
     return;
@@ -2717,21 +2745,13 @@ if (redoBtn) {
 
 if (autoplayToggle) {
   autoplayToggle.addEventListener("click", () => {
-    if (isAutoPlaying) {
-      stopAutoPlay();
-    } else {
-      startAutoPlay();
-    }
+    toggleAutoPlay();
   });
 }
 if (presentAutoplayToggle) {
   presentAutoplayToggle.addEventListener("click", (event) => {
     event.stopPropagation();
-    if (isAutoPlaying) {
-      stopAutoPlay();
-    } else {
-      startAutoPlay();
-    }
+    toggleAutoPlay();
   });
 }
 
@@ -2750,29 +2770,13 @@ if (autoplayIntervalInput) {
 
 if (ttsToggle) {
   ttsToggle.addEventListener("click", () => {
-    if (!speechSupported) {
-      return;
-    }
-    ttsEnabled = !ttsEnabled;
-    updateTtsUi();
-    if (isAutoPlaying) {
-      scheduleAutoPlay();
-    }
-    saveState();
+    toggleTts();
   });
 }
 if (presentTtsToggle) {
   presentTtsToggle.addEventListener("click", (event) => {
     event.stopPropagation();
-    if (!speechSupported) {
-      return;
-    }
-    ttsEnabled = !ttsEnabled;
-    updateTtsUi();
-    if (isAutoPlaying) {
-      scheduleAutoPlay();
-    }
-    saveState();
+    toggleTts();
   });
 }
 
@@ -2975,6 +2979,29 @@ if (presentExitBtn) {
 
 if (presentStage) {
   presentStage.addEventListener("click", () => setCurrent(currentIndex + 1));
+}
+
+if (presentationEl) {
+  presentationEl.addEventListener("click", (event) => {
+    if (!isPresenting) {
+      return;
+    }
+    if (event?.target?.closest?.("#present-autoplay-toggle")
+      || event?.target?.closest?.("#present-tts-toggle")) {
+      return;
+    }
+    if (isPointInside(presentAutoplayToggle, event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleAutoPlay();
+      return;
+    }
+    if (isPointInside(presentTtsToggle, event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleTts();
+    }
+  });
 }
 
 if (attachmentInput) {
