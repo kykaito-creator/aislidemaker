@@ -129,6 +129,8 @@ const presentationEl = document.getElementById("presentation");
 const presentPrevBtn = document.getElementById("present-prev");
 const presentNextBtn = document.getElementById("present-next");
 const presentExitBtn = document.getElementById("present-exit");
+const presentAutoplayToggle = document.getElementById("present-autoplay-toggle");
+const presentTtsToggle = document.getElementById("present-tts-toggle");
 const presentStage = document.getElementById("present-stage");
 const presentCount = document.getElementById("present-count");
 const presentSection = document.getElementById("present-section");
@@ -2181,21 +2183,30 @@ const speakScript = (text, onDone) => {
 };
 
 const updateAutoPlayUi = () => {
-  if (!autoplayToggle) {
-    return;
+  const label = isAutoPlaying ? "自動再生停止" : "自動再生";
+  const pressed = isAutoPlaying ? "true" : "false";
+  if (autoplayToggle) {
+    autoplayToggle.textContent = label;
+    autoplayToggle.setAttribute("aria-pressed", pressed);
   }
-  autoplayToggle.textContent = isAutoPlaying ? "自動再生停止" : "自動再生";
-  autoplayToggle.setAttribute("aria-pressed", isAutoPlaying ? "true" : "false");
+  if (presentAutoplayToggle) {
+    presentAutoplayToggle.textContent = label;
+    presentAutoplayToggle.setAttribute("aria-pressed", pressed);
+  }
 };
 
 const updateTtsUi = () => {
-  if (!ttsToggle) {
-    return;
-  }
   if (!speechSupported) {
-    ttsToggle.textContent = "読み上げ不可";
-    ttsToggle.setAttribute("aria-pressed", "false");
-    ttsToggle.disabled = true;
+    if (ttsToggle) {
+      ttsToggle.textContent = "読み上げ不可";
+      ttsToggle.setAttribute("aria-pressed", "false");
+      ttsToggle.disabled = true;
+    }
+    if (presentTtsToggle) {
+      presentTtsToggle.textContent = "読み上げ不可";
+      presentTtsToggle.setAttribute("aria-pressed", "false");
+      presentTtsToggle.disabled = true;
+    }
     if (ttsVoiceSelect) {
       ttsVoiceSelect.disabled = true;
     }
@@ -2209,9 +2220,18 @@ const updateTtsUi = () => {
     }
     return;
   }
-  ttsToggle.textContent = ttsEnabled ? "読み上げON" : "読み上げOFF";
-  ttsToggle.setAttribute("aria-pressed", ttsEnabled ? "true" : "false");
-  ttsToggle.disabled = false;
+  const label = ttsEnabled ? "読み上げON" : "読み上げOFF";
+  const pressed = ttsEnabled ? "true" : "false";
+  if (ttsToggle) {
+    ttsToggle.textContent = label;
+    ttsToggle.setAttribute("aria-pressed", pressed);
+    ttsToggle.disabled = false;
+  }
+  if (presentTtsToggle) {
+    presentTtsToggle.textContent = label;
+    presentTtsToggle.setAttribute("aria-pressed", pressed);
+    presentTtsToggle.disabled = false;
+  }
   if (ttsVoiceSelect) {
     ttsVoiceSelect.disabled = false;
     if (!ttsVoiceSelect.options.length) {
@@ -2702,6 +2722,15 @@ if (autoplayToggle) {
     }
   });
 }
+if (presentAutoplayToggle) {
+  presentAutoplayToggle.addEventListener("click", () => {
+    if (isAutoPlaying) {
+      stopAutoPlay();
+    } else {
+      startAutoPlay();
+    }
+  });
+}
 
 if (autoplayIntervalInput) {
   autoplayIntervalInput.addEventListener("input", () => {
@@ -2718,6 +2747,19 @@ if (autoplayIntervalInput) {
 
 if (ttsToggle) {
   ttsToggle.addEventListener("click", () => {
+    if (!speechSupported) {
+      return;
+    }
+    ttsEnabled = !ttsEnabled;
+    updateTtsUi();
+    if (isAutoPlaying) {
+      scheduleAutoPlay();
+    }
+    saveState();
+  });
+}
+if (presentTtsToggle) {
+  presentTtsToggle.addEventListener("click", () => {
     if (!speechSupported) {
       return;
     }
